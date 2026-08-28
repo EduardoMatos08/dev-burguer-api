@@ -10,7 +10,7 @@ class UserController {
             name: Yup.string().required(),
             email: Yup.string().email().required(),
             password: Yup.string().min(6).required(),
-            admin: Yup.boolean().required(),
+            admin: Yup.boolean(),
         });
 
         // Validar os dados recebidos da requisição
@@ -27,7 +27,7 @@ class UserController {
         const existingUser = await User.findOne({ where: { email } });
 
         if (existingUser) {
-            return res.status(400).json({ error: "Email already registered!" });
+            return res.status(409).json({ error: "Email already registered!" });
         }
 
         // Hash de senha usando bcrypt
