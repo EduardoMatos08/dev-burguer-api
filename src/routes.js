@@ -9,6 +9,9 @@ import CategoryController from './app/controllers/CategoryController.js';
 import OrderController from './app/controllers/OrderController.js';
 import ProductController from './app/controllers/ProductController.js';
 import SessionController from './app/controllers/SessionController.js';
+// Controllers do Stripe
+import CreatePaymentIntentController from './app/controllers/stripe/CreatePaymentIntentController.js';
+
 import UserController from './app/controllers/UserController.js';
 // Middlewares de autenticação
 import adminAuthMiddleware from './app/middlewares/adminAuth.js';
@@ -35,7 +38,7 @@ routes.post('/session', SessionController.store);
 
 // -_- CAMADA DE AUTENTICAÇÃO POR TOKEN -_- //
 
-routes.use(authMiddleware); // Aplicando o middleware de autenticação para as rotas seguintesadminAuthMiddleware
+routes.use(authMiddleware); // Aplicando o middleware de autenticação para as rotas seguintes authMiddleware
 
 // -_-_- PRODUTOS -_-_- //
 
@@ -53,6 +56,8 @@ routes.put(
 	upload.single('file'),
 	ProductController.update,
 );
+// Rota DELETE - Remoção de um produto pelo id
+routes.delete('/products/:id', adminAuthMiddleware, ProductController.delete);
 // Rota GET - Listagem de todos os produtos
 routes.get('/products', ProductController.index);
 
@@ -83,5 +88,8 @@ routes.post('/orders', OrderController.store);
 routes.put('/orders/:id', OrderController.update);
 // Rota GET - Listagem de todos os pedidos
 routes.get('/orders', OrderController.index);
+
+// -_-_- STRIPE - PAGAMENTOS -_-_-//
+routes.post('/create-payment-intent', CreatePaymentIntentController.store);
 
 export default routes; // Exportando as rotas

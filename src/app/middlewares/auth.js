@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import authConfig from "../../config/auth.cjs";
 
 const authMiddleware = (req, res, next) => {
-    // Extrai o token do cabeçalho "Authorization
+    // Extrai o token do cabeçalho "Authorization"
     const authToken = req.headers.authorization;
     if (!authToken) {
         return res.status(401).json({ error: "Token not provided!" });

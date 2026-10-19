@@ -28,7 +28,7 @@ class ProductController {
 
 		// Desestruturando os dados do produto e o nome do arquivo da imagem do produto (path)
 		const { name, price, in_offer, category_id } = req.body;
-		const { filename } = req.file;
+		const { filename } = req.file || {};
 
 		// Criando um novo produto no banco de dados usando o modelo Product
 		const newProduct = await Product.create({
@@ -42,7 +42,7 @@ class ProductController {
 	}
 
 	// _-_- ATUALIZAÇÃO DE PRODUTOS -_-_ //
-    
+
 	async update(req, res) {
 		// Criando um schema de validação para os dados do produto
 		const schema = Yup.object({
@@ -61,7 +61,7 @@ class ProductController {
 
 		// Desestruturando os dados do produto e o nome do arquivo da imagem do produto (path)
 		const { name, price, in_offer, category_id } = req.body;
-		const { filename } = req.file;
+		const { filename } = req.file || {};
 		const { id } = req.params;
 
 		// Validação se o path (imagem) irá mudar ou não
@@ -87,6 +87,20 @@ class ProductController {
 			},
 		);
 		return res.status(200).json({ message: 'Product updated successfully!' });
+	}
+
+	// _-_- EXCLUSÃO DE PRODUTOS -_-_ //
+
+	async delete(req, res) {
+		const { id } = req.params;
+
+		await Product.destroy({
+			where: {
+				id,
+			},
+		});
+
+		return res.status(200).json({ message: 'Product deleted successfully!' });
 	}
 
 	// _-_- LISTAGEM DE PRODUTOS -_-_ //
