@@ -1,125 +1,158 @@
 # Dev Burguer API
 
-Uma API RESTful desenvolvida em Node.js para gerenciar um sistema de delivery de hambúrgueres. Permite o cadastro de usuários, gerenciamento de produtos e categorias, e controle de pedidos.
+API REST do sistema Dev Burguer para autenticação, catálogo, pedidos e pagamentos. O servidor foi desenvolvido com Node.js e Express e separa os dados do catálogo em PostgreSQL dos pedidos em MongoDB.
 
 ## Funcionalidades
 
-- **Autenticação de Usuários**: Cadastro e login com JWT.
-- **Gerenciamento de Produtos**: Criar, atualizar e listar produtos com upload de imagens.
-- **Gerenciamento de Categorias**: Criar, atualizar e listar categorias com upload de imagens.
-- **Controle de Pedidos**: Criar, atualizar e listar pedidos.
-- **Autorização**: Diferenciação entre usuários comuns e administradores.
+- Cadastro e login de usuários com autenticação JWT
+- Controle de acesso para usuários comuns e administradores
+- Cadastro, edição, exclusão e listagem de produtos
+- Cadastro, edição e listagem de categorias
+- Upload de imagens com Multer
+- Criação, listagem e atualização de pedidos
+- Criação de Payment Intents para pagamentos via Stripe
+- Servidor de arquivos estáticos para imagens enviadas
 
 ## Tecnologias Utilizadas
 
-- **Node.js**: Ambiente de execução JavaScript.
-- **Express.js**: Framework para construção de APIs.
-- **Sequelize**: ORM para interação com o banco de dados PostgreSQL.
-- **PostgreSQL**: Banco de dados relacional.
-- **JWT (jsonwebtoken)**: Para autenticação baseada em tokens.
-- **bcrypt**: Para hash de senhas.
-- **Multer**: Para upload de arquivos (imagens de produtos e categorias).
-- **Yup**: Para validação de dados.
-- **Biome**: Para linting e formatação de código.
+- Node.js e Express
+- PostgreSQL e Sequelize
+- MongoDB e Mongoose
+- JSON Web Token e bcrypt
+- Multer
+- Yup
+- Stripe
+- dotenv
+- Biome
 
 ## Pré-requisitos
 
-- Node.js (versão 18 ou superior)
+- Node.js 18 ou superior
+- pnpm
 - PostgreSQL
-- pnpm (gerenciador de pacotes)
+- MongoDB
 
-## Instalação
+## Instalação e Configuração
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/seu-usuario/dev-burguer-api.git
-   cd dev-burguer-api
-   ```
+Clone o repositório e instale as dependências:
 
-2. Instale as dependências:
-   ```bash
-   pnpm install
-   ```
+```bash
+git clone https://github.com/EduardoMatos08/dev-burguer-api.git
+cd dev-burguer-api
+pnpm install
+```
 
-3. Configure o banco de dados:
-   - Crie um banco de dados PostgreSQL.
-   - Atualize as configurações em `src/config/database.cjs` com suas credenciais.
+### PostgreSQL
 
-4. Execute as migrações:
-   ```bash
-   pnpm run migrate
-   ```
+Crie um banco chamado `dev-burguer-db` e ajuste o usuário, a senha e o host em `src/config/database.cjs` quando necessário.
+
+Depois, execute as migrações:
+
+```bash
+pnpm run migrate
+```
+
+Os scripts disponíveis criam usuários, categorias e produtos e adicionam campos usados pela API.
+
+### MongoDB
+
+A aplicação espera o MongoDB em `mongodb://localhost:27017/dev-burguer-db`. Altere a URL em `src/database/index.js` se o ambiente usar outra conexão.
+
+### Variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto:
+
+```env
+STRIPE_SECRET_KEY=sk_test_sua_chave_secreta
+```
+
+> Não adicione chaves reais ao código ou ao controle de versão.
 
 ## Como Usar
 
-1. Inicie o servidor em modo de desenvolvimento:
-   ```bash
-   pnpm run dev
-   ```
+Desenvolvimento com recarga automática:
 
-2. O servidor estará rodando em `http://localhost:3000` (ou a porta configurada).
+```bash
+pnpm run dev
+```
 
-### Endpoints Principais
+Produção:
 
-#### Usuários
-- `POST /users` - Cadastrar novo usuário
-- `POST /session` - Fazer login
+```bash
+pnpm start
+```
 
-#### Produtos (requer autenticação)
-- `POST /products` - Criar produto (admin)
-- `PUT /products/:id` - Atualizar produto (admin)
-- `GET /products` - Listar produtos
+Por padrão, a API fica disponível em `http://localhost:3001`.
 
-#### Categorias (requer autenticação)
-- `POST /categories` - Criar categoria (admin)
-- `PUT /categories/:id` - Atualizar categoria (admin)
-- `GET /categories` - Listar categorias
+## Endpoints
 
-#### Pedidos (requer autenticação)
-- `POST /orders` - Criar pedido
-- `PUT /orders/:id` - Atualizar pedido
-- `GET /orders` - Listar pedidos
+Todas as rotas, exceto cadastro e login, exigem o header:
 
-### Autenticação
-- Para endpoints protegidos, inclua o token JWT no header: `Authorization: Bearer <token>`.
-- Usuários administradores têm acesso a operações de criação e atualização.
+```http
+Authorization: Bearer <token>
+```
+
+### Usuários
+
+- `POST /users` - cadastra um usuário
+- `POST /session` - autentica e retorna o token JWT
+
+### Produtos
+
+- `POST /products` - cria um produto (administrador)
+- `PUT /products/:id` - atualiza um produto (administrador)
+- `DELETE /products/:id` - remove um produto (administrador)
+- `GET /products` - lista os produtos
+
+Envie a imagem no campo multipart `file`.
+
+### Categorias
+
+- `POST /categories` - cria uma categoria (administrador)
+- `PUT /categories/:id` - atualiza uma categoria (administrador)
+- `GET /categories` - lista as categorias
+
+Envie a imagem no campo multipart `file`.
+
+### Pedidos
+
+- `POST /orders` - cria um pedido
+- `PUT /orders/:id` - atualiza o status do pedido
+- `GET /orders` - lista os pedidos
+
+### Pagamentos
+
+- `POST /create-payment-intent` - cria um Payment Intent no Stripe
+
+### Imagens
+
+- `GET /product-file/:nome-do-arquivo`
+- `GET /category-file/:nome-do-arquivo`
 
 ## Estrutura do Projeto
 
 ```
 src/
 ├── app/
-│   ├── controllers/     # Controladores da aplicação
-│   ├── middlewares/     # Middlewares de autenticação
-│   ├── models/          # Modelos do Sequelize
-│   └── schemas/         # Esquemas de validação
-├── config/              # Configurações (banco, auth, multer)
+│   ├── controllers/
+│   ├── middlewares/
+│   ├── models/
+│   └── schemas/
+├── config/
 ├── database/
-│   ├── index.js         # Conexão com o banco
-│   └── migrations/      # Migrações do Sequelize
-├── routes.js            # Definição das rotas
-├── app.js               # Configuração do Express
-└── server.js            # Ponto de entrada da aplicação
-uploads/                 # Diretório para arquivos enviados
+│   ├── index.js
+│   └── migrations/
+├── app.js
+├── routes.js
+└── server.js
+uploads/
 ```
 
 ## Scripts Disponíveis
 
-- `pnpm start` - Inicia o servidor em produção
-- `pnpm run dev` - Inicia o servidor em modo de desenvolvimento com watch
-- `pnpm run migrate` - Executa as migrações do banco de dados
-
-## Contribuição
-
-1. Faça um fork do projeto.
-2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`).
-3. Commit suas mudanças (`git commit -am 'Adiciona nova feature'`).
-4. Push para a branch (`git push origin feature/nova-feature`).
-5. Abra um Pull Request.
-
-## Licença
-
-Este projeto está sob a licença ISC. Veja o arquivo `LICENSE` para mais detalhes.
+- `pnpm start` - inicia o servidor
+- `pnpm run dev` - inicia o servidor em modo watch
+- `pnpm run migrate` - executa as migrações do PostgreSQL
 
 ## Autor
 
