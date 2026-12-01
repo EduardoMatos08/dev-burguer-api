@@ -154,6 +154,12 @@ uploads/
 - `pnpm run dev` - inicia o servidor em modo watch
 - `pnpm run migrate` - executa as migrações do PostgreSQL
 
+
+- ## Projetos Relacionados
+
+- [Dev Burguer Interface](https://github.com/EduardoMatos08/dev-burguer-interface)
+
+
 ## Autor
 
 Eduardo Camargo de Matos
