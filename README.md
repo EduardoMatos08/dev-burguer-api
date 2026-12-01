@@ -155,7 +155,7 @@ uploads/
 - `pnpm run migrate` - executa as migrações do PostgreSQL
 
 
-- ## Projetos Relacionados
+## Projetos Relacionados
 
 - [Dev Burguer Interface](https://github.com/EduardoMatos08/dev-burguer-interface)
 
